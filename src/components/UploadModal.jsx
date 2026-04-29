@@ -200,11 +200,17 @@ export default function UploadModal({ open, onClose, onUploaded }) {
         <form onSubmit={handleSubmit}>
           <DialogHeader className="px-6 pt-6 pb-4 border-b">
             <DialogTitle>작품 업로드</DialogTitle>
+            <p className="text-xs text-gray-500 mt-1">
+              <span className="text-red-500">*</span> 표시는 필수 항목입니다
+            </p>
           </DialogHeader>
 
           <div className="flex flex-col md:flex-row gap-6 p-6 max-h-[75vh] overflow-y-auto">
             {/* 이미지 업로드 영역 */}
             <div className="md:w-2/5">
+              <label className="block text-xs font-medium text-gray-600 mb-1.5">
+                작품 이미지<span className="text-red-500 ml-0.5">*</span>
+              </label>
               <div
                 onClick={() => !formDisabled && fileInputRef.current?.click()}
                 className={`aspect-[3/4] border-2 border-dashed rounded-xl flex flex-col items-center justify-center gap-2 transition bg-gray-50 ${
@@ -235,7 +241,7 @@ export default function UploadModal({ open, onClose, onUploaded }) {
 
             {/* 정보 입력 영역 */}
             <div className="md:w-3/5 space-y-4">
-              <FormField label="작품 제목">
+              <FormField label="작품 제목" required>
                 <input
                   name="title"
                   value={form.title}
@@ -249,7 +255,7 @@ export default function UploadModal({ open, onClose, onUploaded }) {
               </FormField>
 
               <div className="grid grid-cols-2 gap-3">
-                <FormField label="출제 연도">
+                <FormField label="출제 연도" required>
                   <select
                     name="year"
                     value={form.year}
@@ -263,7 +269,7 @@ export default function UploadModal({ open, onClose, onUploaded }) {
                   </select>
                 </FormField>
 
-                <FormField label="전형 유형">
+                <FormField label="전형 유형" required>
                   <select
                     name="type"
                     value={form.type}
@@ -282,7 +288,7 @@ export default function UploadModal({ open, onClose, onUploaded }) {
                 </FormField>
               </div>
 
-              <FormField label="출제 대학교">
+              <FormField label="출제 대학교" required>
                 <select
                   name="university"
                   value={form.university}
@@ -300,7 +306,7 @@ export default function UploadModal({ open, onClose, onUploaded }) {
                 </select>
               </FormField>
 
-              <FormField label="학생 구분">
+              <FormField label="학생 구분" required>
                 <select
                   name="academyType"
                   value={form.academyType}
@@ -318,7 +324,7 @@ export default function UploadModal({ open, onClose, onUploaded }) {
                 </select>
               </FormField>
 
-              <FormField label="태그 (쉼표로 구분)">
+              <FormField label="태그 (쉼표로 구분)" optional>
                 <input
                   name="tags"
                   value={form.tags}
@@ -329,7 +335,7 @@ export default function UploadModal({ open, onClose, onUploaded }) {
                 />
               </FormField>
 
-              <FormField label="작품 설명">
+              <FormField label="작품 설명" optional>
                 <textarea
                   name="description"
                   value={form.description}
@@ -365,10 +371,14 @@ export default function UploadModal({ open, onClose, onUploaded }) {
   )
 }
 
-function FormField({ label, children }) {
+function FormField({ label, required, optional, children }) {
   return (
     <div>
-      <label className="block text-xs font-medium text-gray-600 mb-1.5">{label}</label>
+      <label className="block text-xs font-medium text-gray-600 mb-1.5">
+        {label}
+        {required && <span className="text-red-500 ml-0.5">*</span>}
+        {optional && <span className="text-gray-400 ml-1 font-normal">(선택)</span>}
+      </label>
       {children}
     </div>
   )
