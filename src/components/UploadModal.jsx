@@ -156,14 +156,15 @@ export default function UploadModal({ open, onClose, onUploaded }) {
     const insertPayload = {
       title,
       description: form.description.trim() || null,
-      image: publicUrl,
+      image_url: publicUrl,
       image_path: path,
       year: Number(form.year),
       art_type: form.type,
       university: form.university,
       academy_type: form.academyType,
       tags: tagsArr,
-      uploaded_by: user.id,
+      user_id: user.id,
+      like_count: 0,
     }
 
     const { data: inserted, error: insertError } = await supabase

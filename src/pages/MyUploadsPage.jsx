@@ -34,7 +34,7 @@ export default function MyUploadsPage() {
     supabase
       .from("artworks")
       .select("*")
-      .eq("uploaded_by", user.id)
+      .eq("user_id", user.id)
       .order("created_at", { ascending: false })
       .then(({ data, error: fetchError }) => {
         if (cancelled) return
@@ -184,7 +184,7 @@ function MyUploadCard({ artwork, isDeleting, onClick, onDelete }) {
     >
       <div className="aspect-[3/4] overflow-hidden">
         <img
-          src={artwork.image}
+          src={artwork.image_url}
           alt={artwork.title}
           loading="lazy"
           className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"

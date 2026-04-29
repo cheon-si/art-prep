@@ -153,7 +153,7 @@ export default function ArtworkDetailPage() {
             <div className="flex flex-col md:flex-row min-h-[60vh]">
               <div className="md:w-3/5 bg-gray-100 flex items-center justify-center min-h-64">
                 <img
-                  src={artwork.image}
+                  src={artwork.image_url}
                   alt={artwork.title}
                   className="w-full h-full object-contain max-h-[80vh]"
                 />

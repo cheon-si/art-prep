@@ -20,7 +20,7 @@ export default function ArtworkCard({ artwork, onClick, isSaved = false, isPendi
       onClick={() => onClick(artwork)}
     >
       <img
-        src={artwork.image}
+        src={artwork.image_url}
         alt={artwork.title}
         className={`w-full object-cover block transition-all duration-500 group-hover:scale-105 ${
           imageLoaded ? "opacity-100" : "opacity-0"
