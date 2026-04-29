@@ -187,6 +187,9 @@ export default function HomePage() {
       <UploadModal
         open={showUpload}
         onClose={() => setShowUpload(false)}
+        onUploaded={(newArtwork) => {
+          if (newArtwork) setArtworks((prev) => [newArtwork, ...prev])
+        }}
       />
     </div>
   )

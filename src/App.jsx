@@ -6,6 +6,7 @@ import ArtworkDetailPage from "./pages/ArtworkDetailPage"
 import SignupPage from "./pages/SignupPage"
 import LoginPage from "./pages/LoginPage"
 import SavedPage from "./pages/SavedPage"
+import MyUploadsPage from "./pages/MyUploadsPage"
 
 function ScrollToTop() {
   const { pathname } = useLocation()
@@ -26,6 +27,7 @@ export default function App() {
           <Route path="/signup" element={<SignupPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/saved" element={<SavedPage />} />
+          <Route path="/my-uploads" element={<MyUploadsPage />} />
         </Routes>
       </AuthProvider>
     </BrowserRouter>

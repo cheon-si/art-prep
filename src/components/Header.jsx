@@ -1,5 +1,5 @@
-import { Search, Upload, User, Heart, LogOut } from "lucide-react"
-import { Link } from "react-router-dom"
+import { Search, Upload, User, Heart, LogOut, FolderOpen } from "lucide-react"
+import { Link, useNavigate } from "react-router-dom"
 import { Button } from "./ui/button"
 import { useState } from "react"
 import { useAuth } from "../contexts/AuthContext"
@@ -7,10 +7,19 @@ import { useAuth } from "../contexts/AuthContext"
 export default function Header({ onSearch, onUploadClick }) {
   const [query, setQuery] = useState("")
   const { user, profile, signOut } = useAuth()
+  const navigate = useNavigate()
 
   function handleSubmit(e) {
     e.preventDefault()
     onSearch(query)
+  }
+
+  function handleUploadClick() {
+    if (!user) {
+      navigate("/login")
+      return
+    }
+    onUploadClick?.()
   }
 
   return (
@@ -49,10 +58,21 @@ export default function Header({ onSearch, onUploadClick }) {
               <Heart className="w-5 h-5" />
             </Button>
           </Link>
+          {user && (
+            <Link to="/my-uploads">
+              <Button
+                variant="ghost"
+                size="icon"
+                title="내 업로드"
+              >
+                <FolderOpen className="w-5 h-5" />
+              </Button>
+            </Link>
+          )}
           <Button
             variant="outline"
             size="sm"
-            onClick={onUploadClick}
+            onClick={handleUploadClick}
             className="hidden sm:flex gap-1"
           >
             <Upload className="w-4 h-4" />
