@@ -4,9 +4,9 @@ import { ImageOff } from "lucide-react"
 import Header from "../components/Header"
 import FilterBar from "../components/FilterBar"
 import MasonryGrid from "../components/MasonryGrid"
-import ArtworkDetailModal from "../components/ArtworkDetailModal"
 import UploadModal from "../components/UploadModal"
 import { supabase } from "../lib/supabase"
+import { useAuth } from "../contexts/AuthContext"
 
 const defaultFilters = {
   university: "전체",
@@ -17,13 +17,85 @@ const defaultFilters = {
 
 export default function HomePage() {
   const navigate = useNavigate()
+  const { user } = useAuth()
   const [artworks, setArtworks] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [filters, setFilters] = useState(defaultFilters)
   const [searchQuery, setSearchQuery] = useState("")
-  const [selectedArtwork, setSelectedArtwork] = useState(null)
   const [showUpload, setShowUpload] = useState(false)
+  const [savedSet, setSavedSet] = useState(() => new Set())
+  const [pendingSet, setPendingSet] = useState(() => new Set())
+
+  useEffect(() => {
+    if (!user) {
+      setSavedSet(new Set())
+      return
+    }
+    let cancelled = false
+    supabase
+      .from("saved_items")
+      .select("artwork_id")
+      .eq("user_id", user.id)
+      .then(({ data, error: fetchError }) => {
+        if (cancelled) return
+        if (fetchError) {
+          console.error("saved_items 조회 실패", fetchError)
+          return
+        }
+        setSavedSet(new Set(data.map((row) => row.artwork_id)))
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [user])
+
+  async function handleToggleSave(artworkId) {
+    if (!user) {
+      navigate("/login")
+      return
+    }
+    if (pendingSet.has(artworkId)) return
+
+    const wasSaved = savedSet.has(artworkId)
+
+    setPendingSet((prev) => {
+      const next = new Set(prev)
+      next.add(artworkId)
+      return next
+    })
+    setSavedSet((prev) => {
+      const next = new Set(prev)
+      if (wasSaved) next.delete(artworkId)
+      else next.add(artworkId)
+      return next
+    })
+
+    const { error: mutateError } = wasSaved
+      ? await supabase
+          .from("saved_items")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("artwork_id", artworkId)
+      : await supabase
+          .from("saved_items")
+          .insert({ user_id: user.id, artwork_id: artworkId })
+
+    if (mutateError) {
+      console.error("saved_items 토글 실패", mutateError)
+      setSavedSet((prev) => {
+        const next = new Set(prev)
+        if (wasSaved) next.add(artworkId)
+        else next.delete(artworkId)
+        return next
+      })
+    }
+    setPendingSet((prev) => {
+      const next = new Set(prev)
+      next.delete(artworkId)
+      return next
+    })
+  }
 
   useEffect(() => {
     const timer = setTimeout(async () => {
@@ -64,7 +136,6 @@ export default function HomePage() {
       <Header
         onSearch={setSearchQuery}
         onUploadClick={() => setShowUpload(true)}
-        onSavedClick={() => {}}
       />
       <FilterBar filters={filters} onFilterChange={setFilters} />
       <main className="max-w-7xl mx-auto px-4 py-6">
@@ -102,16 +173,17 @@ export default function HomePage() {
                 <p className="text-sm mt-1 text-gray-400">다른 검색어나 필터를 시도해 보세요.</p>
               </div>
             ) : (
-              <MasonryGrid artworks={artworks} onCardClick={(artwork) => navigate(`/artwork/${artwork.id}`)} />
+              <MasonryGrid
+                artworks={artworks}
+                onCardClick={(artwork) => navigate(`/artwork/${artwork.id}`)}
+                savedSet={savedSet}
+                pendingSet={pendingSet}
+                onToggleSave={handleToggleSave}
+              />
             )}
           </>
         )}
       </main>
-      <ArtworkDetailModal
-        artwork={selectedArtwork}
-        open={!!selectedArtwork}
-        onClose={() => setSelectedArtwork(null)}
-      />
       <UploadModal
         open={showUpload}
         onClose={() => setShowUpload(false)}

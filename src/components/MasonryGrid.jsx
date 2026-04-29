@@ -3,7 +3,7 @@ import ArtworkCard from "./ArtworkCard"
 
 // 핀터레스트형 마소너리(Masonry) 그리드 컴포넌트
 // CSS columns 방식을 사용해서 이미지 높이가 달라도 빈칸 없이 쌓임
-export default function MasonryGrid({ artworks, onCardClick }) {
+export default function MasonryGrid({ artworks, onCardClick, savedSet, pendingSet, onToggleSave }) {
   if (artworks.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-24">
@@ -30,6 +30,9 @@ export default function MasonryGrid({ artworks, onCardClick }) {
           <ArtworkCard
             artwork={artwork}
             onClick={onCardClick}
+            isSaved={savedSet?.has(artwork.id) ?? false}
+            isPending={pendingSet?.has(artwork.id) ?? false}
+            onToggleSave={onToggleSave}
           />
         </div>
       ))}

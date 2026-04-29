@@ -158,18 +158,4 @@ export const artworks = [
   },
 ]
 
-export const universities = [
-  "전체", "홍익대학교", "서울대학교", "이화여자대학교", "국민대학교",
-  "중앙대학교", "건국대학교", "세종대학교", "경희대학교", "상명대학교",
-  "동덕여자대학교"
-]
-
-export const artTypes = [
-  "전체", "기초디자인", "소묘", "발상과표현", "사고의전환"
-]
-
-export const academyTypes = [
-  "전체", "현역", "재수생", "N수생"
-]
-
 export const years = ["전체", "2024", "2023", "2022", "2021"]

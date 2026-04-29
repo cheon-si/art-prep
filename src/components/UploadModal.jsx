@@ -1,21 +1,51 @@
-import { useState, useRef } from "react"
-import { Upload, ImagePlus, X } from "lucide-react"
+import { useState, useRef, useEffect } from "react"
+import { Upload, ImagePlus } from "lucide-react"
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog"
 import { Button } from "./ui/button"
-import { universities, artTypes, academyTypes, years } from "../data/artworks"
+import { years } from "../data/artworks"
+import { supabase } from "../lib/supabase"
 
 export default function UploadModal({ open, onClose }) {
   const [preview, setPreview] = useState(null)
   const [form, setForm] = useState({
     title: "",
     year: "2024",
-    type: "기초디자인",
+    type: "",
     university: "",
-    academyType: "현역",
+    academyType: "",
     tags: "",
     description: "",
   })
+  const [options, setOptions] = useState({ university: [], art_type: [], academy_type: [] })
+  const [loading, setLoading] = useState(true)
   const fileInputRef = useRef(null)
+
+  useEffect(() => {
+    async function load() {
+      setLoading(true)
+      const { data, error } = await supabase
+        .from("filter_options")
+        .select("category, value")
+        .eq("is_active", true)
+        .order("display_order", { ascending: true })
+
+      if (error) {
+        console.error("filter_options 불러오기 실패:", error)
+        setLoading(false)
+        return
+      }
+
+      const grouped = { university: [], art_type: [], academy_type: [] }
+      for (const row of data ?? []) {
+        if (grouped[row.category] && row.value && row.value !== "") {
+          grouped[row.category].push(row.value)
+        }
+      }
+      setOptions(grouped)
+      setLoading(false)
+    }
+    load()
+  }, [])
 
   function handleImageChange(e) {
     const file = e.target.files[0]
@@ -34,6 +64,9 @@ export default function UploadModal({ open, onClose }) {
     alert("업로드 기능은 백엔드 연동 후 완성됩니다.")
     onClose()
   }
+
+  const selectClass =
+    "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-gray-300 bg-white disabled:bg-gray-50 disabled:text-gray-400"
 
   return (
     <Dialog open={open} onOpenChange={onClose}>
@@ -88,7 +121,7 @@ export default function UploadModal({ open, onClose }) {
                     name="year"
                     value={form.year}
                     onChange={handleChange}
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-gray-300"
+                    className={selectClass}
                   >
                     {years.filter((y) => y !== "전체").map((y) => (
                       <option key={y} value={y}>{y}년</option>
@@ -101,9 +134,14 @@ export default function UploadModal({ open, onClose }) {
                     name="type"
                     value={form.type}
                     onChange={handleChange}
-                    className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-gray-300"
+                    required
+                    disabled={loading}
+                    className={selectClass}
                   >
-                    {artTypes.filter((t) => t !== "전체").map((t) => (
+                    <option value="" disabled>
+                      {loading ? "불러오는 중..." : "전형을 선택해 주세요"}
+                    </option>
+                    {options.art_type.map((t) => (
                       <option key={t} value={t}>{t}</option>
                     ))}
                   </select>
@@ -111,13 +149,21 @@ export default function UploadModal({ open, onClose }) {
               </div>
 
               <FormField label="출제 대학교">
-                <input
+                <select
                   name="university"
                   value={form.university}
                   onChange={handleChange}
-                  placeholder="예: 홍익대학교"
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-gray-300"
-                />
+                  required
+                  disabled={loading}
+                  className={selectClass}
+                >
+                  <option value="" disabled>
+                    {loading ? "불러오는 중..." : "대학교를 선택해 주세요"}
+                  </option>
+                  {options.university.map((u) => (
+                    <option key={u} value={u}>{u}</option>
+                  ))}
+                </select>
               </FormField>
 
               <FormField label="학생 구분">
@@ -125,9 +171,14 @@ export default function UploadModal({ open, onClose }) {
                   name="academyType"
                   value={form.academyType}
                   onChange={handleChange}
-                  className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-gray-300"
+                  required
+                  disabled={loading}
+                  className={selectClass}
                 >
-                  {academyTypes.filter((a) => a !== "전체").map((a) => (
+                  <option value="" disabled>
+                    {loading ? "불러오는 중..." : "학생 구분을 선택해 주세요"}
+                  </option>
+                  {options.academy_type.map((a) => (
                     <option key={a} value={a}>{a}</option>
                   ))}
                 </select>
@@ -161,7 +212,7 @@ export default function UploadModal({ open, onClose }) {
             <Button type="button" variant="outline" onClick={onClose}>
               취소
             </Button>
-            <Button type="submit" className="gap-1.5">
+            <Button type="submit" className="gap-1.5" disabled={loading}>
               <Upload className="w-4 h-4" />
               업로드
             </Button>

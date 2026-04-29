@@ -1,17 +1,20 @@
 import { useState, useEffect } from "react"
-import { useParams, Link } from "react-router-dom"
+import { useParams, Link, useNavigate } from "react-router-dom"
 import { ArrowLeft, Heart, Share2, Download } from "lucide-react"
 import { Button } from "../components/ui/button"
 import { Badge } from "../components/ui/badge"
 import { supabase } from "../lib/supabase"
+import { useAuth } from "../contexts/AuthContext"
 
 export default function ArtworkDetailPage() {
   const { id } = useParams()
+  const navigate = useNavigate()
+  const { user } = useAuth()
   const [artwork, setArtwork] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
-  const [liked, setLiked] = useState(false)
-  const [likeCount, setLikeCount] = useState(0)
+  const [isSaved, setIsSaved] = useState(false)
+  const [isPending, setIsPending] = useState(false)
   const [heartAnimate, setHeartAnimate] = useState(false)
 
   useEffect(() => {
@@ -28,28 +31,69 @@ export default function ArtworkDetailPage() {
         setError("작품을 찾을 수 없습니다.")
       } else {
         setArtwork(data)
-        setLikeCount(data.like_count ?? 0)
       }
       setLoading(false)
     }
     fetchArtwork()
   }, [id])
 
-  function handleLike() {
+  useEffect(() => {
+    if (!user || !id) {
+      setIsSaved(false)
+      return
+    }
+    let cancelled = false
+    supabase
+      .from("saved_items")
+      .select("id")
+      .eq("user_id", user.id)
+      .eq("artwork_id", id)
+      .maybeSingle()
+      .then(({ data, error: fetchError }) => {
+        if (cancelled) return
+        if (fetchError) {
+          console.error("saved_items 조회 실패", fetchError)
+          return
+        }
+        setIsSaved(!!data)
+      })
+    return () => {
+      cancelled = true
+    }
+  }, [user, id])
+
+  async function handleToggleSave() {
+    if (!user) {
+      navigate("/login")
+      return
+    }
+    if (isPending) return
+
+    const wasSaved = isSaved
+    setIsPending(true)
     setHeartAnimate(true)
     setTimeout(() => setHeartAnimate(false), 350)
-    if (liked) {
-      setLiked(false)
-      setLikeCount((c) => c - 1)
-    } else {
-      setLiked(true)
-      setLikeCount((c) => c + 1)
+    setIsSaved(!wasSaved)
+
+    const { error: mutateError } = wasSaved
+      ? await supabase
+          .from("saved_items")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("artwork_id", id)
+      : await supabase
+          .from("saved_items")
+          .insert({ user_id: user.id, artwork_id: Number(id) })
+
+    if (mutateError) {
+      console.error("saved_items 토글 실패", mutateError)
+      setIsSaved(wasSaved)
     }
+    setIsPending(false)
   }
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* 헤더 */}
       <header className="w-full bg-white border-b border-gray-100 sticky top-0 z-40">
         <div className="max-w-5xl mx-auto px-4 h-14 flex items-center justify-between">
           <Link
@@ -69,7 +113,6 @@ export default function ArtworkDetailPage() {
         </div>
       </header>
 
-      {/* 본문 */}
       {loading ? (
         <main className="max-w-5xl mx-auto px-4 py-8">
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
@@ -108,7 +151,6 @@ export default function ArtworkDetailPage() {
         <main className="max-w-5xl mx-auto px-4 py-8">
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
             <div className="flex flex-col md:flex-row min-h-[60vh]">
-              {/* 이미지 영역 */}
               <div className="md:w-3/5 bg-gray-100 flex items-center justify-center min-h-64">
                 <img
                   src={artwork.image}
@@ -117,18 +159,19 @@ export default function ArtworkDetailPage() {
                 />
               </div>
 
-              {/* 정보 영역 */}
               <div className="md:w-2/5 flex flex-col p-6 overflow-y-auto">
-                {/* 액션 버튼 */}
                 <div className="flex items-center gap-2 mb-6">
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={handleLike}
-                    className={`gap-1.5 ${liked ? "border-red-300 text-red-500" : ""}`}
+                    onClick={handleToggleSave}
+                    disabled={isPending}
+                    aria-pressed={isSaved}
+                    aria-label={isSaved ? "저장 해제" : "저장"}
+                    className={`gap-1.5 ${isSaved ? "border-red-300 text-red-500" : ""}`}
                   >
-                    <Heart className={`w-4 h-4 ${liked ? "fill-red-500 text-red-500" : ""} ${heartAnimate ? "heart-pop" : ""}`} />
-                    {likeCount}
+                    <Heart className={`w-4 h-4 ${isSaved ? "fill-red-500 text-red-500" : ""} ${heartAnimate ? "heart-pop" : ""}`} />
+                    {isSaved ? "저장됨" : "저장"}
                   </Button>
                   <Button variant="ghost" size="icon" title="공유">
                     <Share2 className="w-4 h-4" />
@@ -138,11 +181,9 @@ export default function ArtworkDetailPage() {
                   </Button>
                 </div>
 
-                {/* 작품 정보 */}
                 <h1 className="text-xl font-bold text-gray-900 mb-3">{artwork.title}</h1>
                 <p className="text-sm text-gray-600 mb-6 leading-relaxed">{artwork.description}</p>
 
-                {/* 메타 정보 */}
                 <div className="space-y-3 mb-6">
                   <InfoRow label="대학교" value={artwork.university} />
                   <InfoRow label="전형 유형" value={artwork.art_type} />
@@ -150,7 +191,6 @@ export default function ArtworkDetailPage() {
                   <InfoRow label="학생 구분" value={artwork.academy_type} />
                 </div>
 
-                {/* 태그 */}
                 {artwork.tags && artwork.tags.length > 0 && (
                   <div>
                     <p className="text-xs text-gray-500 mb-2 font-medium">태그</p>

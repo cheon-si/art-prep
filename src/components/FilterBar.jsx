@@ -1,10 +1,40 @@
 import { useState, useRef, useEffect } from "react"
 import { ChevronDown, X } from "lucide-react"
-import { universities, artTypes, academyTypes, years } from "../data/artworks"
+import { years } from "../data/artworks"
+import { supabase } from "../lib/supabase"
 import { cn } from "../lib/utils"
 
 export default function FilterBar({ filters, onFilterChange }) {
+  const [options, setOptions] = useState({ university: [], art_type: [], academy_type: [] })
+  const [loading, setLoading] = useState(true)
   const hasActiveFilter = Object.values(filters).some((v) => v !== "전체")
+
+  useEffect(() => {
+    async function load() {
+      setLoading(true)
+      const { data, error } = await supabase
+        .from("filter_options")
+        .select("category, value")
+        .eq("is_active", true)
+        .order("display_order", { ascending: true })
+
+      if (error) {
+        console.error("filter_options 불러오기 실패:", error)
+        setLoading(false)
+        return
+      }
+
+      const grouped = { university: [], art_type: [], academy_type: [] }
+      for (const row of data ?? []) {
+        if (grouped[row.category] && row.value && row.value !== "") {
+          grouped[row.category].push(row.value)
+        }
+      }
+      setOptions(grouped)
+      setLoading(false)
+    }
+    load()
+  }, [])
 
   function handleChange(key, value) {
     onFilterChange({ ...filters, [key]: value })
@@ -19,24 +49,34 @@ export default function FilterBar({ filters, onFilterChange }) {
     })
   }
 
+  if (loading) {
+    return (
+      <div className="bg-white border-b border-gray-100 sticky top-16 z-30">
+        <div className="max-w-7xl mx-auto px-4 py-3 flex items-center gap-2">
+          <span className="text-sm text-gray-400">필터 불러오는 중...</span>
+        </div>
+      </div>
+    )
+  }
+
   return (
     <div className="bg-white border-b border-gray-100 sticky top-16 z-30">
       <div className="max-w-7xl mx-auto px-4 py-3 flex flex-wrap gap-2">
         <FilterChip
           label="대학교"
-          options={universities}
+          options={["전체", ...options.university]}
           value={filters.university}
           onChange={(v) => handleChange("university", v)}
         />
         <FilterChip
           label="전형 유형"
-          options={artTypes}
+          options={["전체", ...options.art_type]}
           value={filters.type}
           onChange={(v) => handleChange("type", v)}
         />
         <FilterChip
           label="학생 구분"
-          options={academyTypes}
+          options={["전체", ...options.academy_type]}
           value={filters.academyType}
           onChange={(v) => handleChange("academyType", v)}
         />

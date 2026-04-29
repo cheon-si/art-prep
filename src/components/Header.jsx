@@ -4,7 +4,7 @@ import { Button } from "./ui/button"
 import { useState } from "react"
 import { useAuth } from "../contexts/AuthContext"
 
-export default function Header({ onSearch, onUploadClick, onSavedClick }) {
+export default function Header({ onSearch, onUploadClick }) {
   const [query, setQuery] = useState("")
   const { user, profile, signOut } = useAuth()
 
@@ -40,14 +40,15 @@ export default function Header({ onSearch, onUploadClick, onSavedClick }) {
 
         {/* 우측 버튼 영역 */}
         <div className="flex items-center gap-2 ml-auto shrink-0">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={onSavedClick}
-            title="저장한 작품"
-          >
-            <Heart className="w-5 h-5" />
-          </Button>
+          <Link to="/saved">
+            <Button
+              variant="ghost"
+              size="icon"
+              title="저장한 작품"
+            >
+              <Heart className="w-5 h-5" />
+            </Button>
+          </Link>
           <Button
             variant="outline"
             size="sm"
