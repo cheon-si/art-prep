@@ -50,7 +50,7 @@ export default function LoginPage() {
             <div className="w-7 h-7 bg-gray-900 rounded-md flex items-center justify-center">
               <span className="text-white text-xs font-bold">A</span>
             </div>
-            <span className="font-bold text-gray-900">ArtGallery</span>
+            <span className="font-bold text-gray-900">ArtPrep</span>
           </Link>
           <div className="w-16" />
         </div>
