@@ -9,8 +9,16 @@ BEGIN
     ALTER TABLE public.artworks ADD COLUMN like_count INTEGER DEFAULT 0;
   END IF;
 
-  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'artworks' AND column_name = 'uploaded_by') THEN
-    ALTER TABLE public.artworks ADD COLUMN uploaded_by UUID REFERENCES auth.users(id);
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'artworks' AND column_name = 'user_id') THEN
+    ALTER TABLE public.artworks ADD COLUMN user_id UUID REFERENCES auth.users(id);
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'artworks' AND column_name = 'image_url') THEN
+    ALTER TABLE public.artworks ADD COLUMN image_url TEXT;
+  END IF;
+
+  IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'artworks' AND column_name = 'image_path') THEN
+    ALTER TABLE public.artworks ADD COLUMN image_path TEXT;
   END IF;
 
   IF NOT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'artworks' AND column_name = 'updated_at') THEN

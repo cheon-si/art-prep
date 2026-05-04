@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react"
 import { useNavigate, Link } from "react-router-dom"
-import { Trash2, ImagePlus, Upload } from "lucide-react"
+import { Trash2, Pencil, ImagePlus, Upload } from "lucide-react"
 import Header from "../components/Header"
 import UploadModal from "../components/UploadModal"
+import EditModal from "../components/EditModal"
 import { Button } from "../components/ui/button"
 import { Badge } from "../components/ui/badge"
 import { supabase } from "../lib/supabase"
@@ -18,6 +19,7 @@ export default function MyUploadsPage() {
   const [error, setError] = useState(null)
   const [deletingId, setDeletingId] = useState(null)
   const [showUpload, setShowUpload] = useState(false)
+  const [editTarget, setEditTarget] = useState(null)
 
   useEffect(() => {
     if (authLoading) return
@@ -151,6 +153,7 @@ export default function MyUploadsPage() {
                 isDeleting={deletingId === art.id}
                 onClick={() => navigate(`/artwork/${art.id}`)}
                 onDelete={() => handleDelete(art)}
+                onEdit={() => setEditTarget(art)}
               />
             ))}
           </div>
@@ -164,15 +167,30 @@ export default function MyUploadsPage() {
           if (newArtwork) setArtworks((prev) => [newArtwork, ...prev])
         }}
       />
+      <EditModal
+        open={!!editTarget}
+        artwork={editTarget}
+        onClose={() => setEditTarget(null)}
+        onUpdated={(updated) => {
+          setArtworks((prev) => prev.map((a) => (a.id === updated.id ? updated : a)))
+          setEditTarget(null)
+        }}
+      />
     </div>
   )
 }
 
-function MyUploadCard({ artwork, isDeleting, onClick, onDelete }) {
+function MyUploadCard({ artwork, isDeleting, onClick, onDelete, onEdit }) {
   function handleDeleteClick(e) {
     e.stopPropagation()
     if (isDeleting) return
     onDelete()
+  }
+
+  function handleEditClick(e) {
+    e.stopPropagation()
+    if (isDeleting) return
+    onEdit()
   }
 
   return (
@@ -191,15 +209,26 @@ function MyUploadCard({ artwork, isDeleting, onClick, onDelete }) {
         />
       </div>
 
-      <button
-        type="button"
-        onClick={handleDeleteClick}
-        disabled={isDeleting}
-        aria-label="작품 삭제"
-        className="absolute top-2 right-2 flex items-center justify-center w-8 h-8 rounded-full bg-white/90 backdrop-blur shadow-md hover:bg-red-50 hover:text-red-500 transition disabled:opacity-60 disabled:cursor-not-allowed"
-      >
-        <Trash2 className="w-4 h-4" />
-      </button>
+      <div className="absolute top-2 right-2 flex gap-1">
+        <button
+          type="button"
+          onClick={handleEditClick}
+          disabled={isDeleting}
+          aria-label="작품 수정"
+          className="flex items-center justify-center w-8 h-8 rounded-full bg-white/90 backdrop-blur shadow-md hover:bg-blue-50 hover:text-blue-500 transition disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          <Pencil className="w-4 h-4" />
+        </button>
+        <button
+          type="button"
+          onClick={handleDeleteClick}
+          disabled={isDeleting}
+          aria-label="작품 삭제"
+          className="flex items-center justify-center w-8 h-8 rounded-full bg-white/90 backdrop-blur shadow-md hover:bg-red-50 hover:text-red-500 transition disabled:opacity-60 disabled:cursor-not-allowed"
+        >
+          <Trash2 className="w-4 h-4" />
+        </button>
+      </div>
 
       <div className="p-3 bg-white">
         <p className="text-sm font-medium text-gray-900 line-clamp-1">{artwork.title}</p>
