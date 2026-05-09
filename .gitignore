@@ -24,9 +24,25 @@ dist-ssr
 *.sw?
 .env
 .env.*
+!.env.example
 
 # MCP config (contains access tokens)
 .mcp.json
 
 # Supabase local config (contains project ref, pooler URL)
 supabase/.temp/
+
+# Secret keys / certs (안전망 — 실수 방지용)
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials.json
+service-account*.json
+
+# Claude Code local settings (개인 권한 설정)
+.claude/settings.local.json
+
+# Vercel local
+.vercel/

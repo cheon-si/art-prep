@@ -72,6 +72,7 @@ export default function EditModal({ open, artwork, onClose, onUpdated }) {
     setSubmitting(true)
     setErrorMsg("")
 
+    const oldImagePath = artwork.image_path
     let image_url = artwork.image_url
     let image_path = artwork.image_path
 
@@ -106,9 +107,18 @@ export default function EditModal({ open, artwork, onClose, onUpdated }) {
 
     if (updateError) {
       console.error("artworks UPDATE 실패:", updateError)
+      if (file) {
+        const { error: removeError } = await supabase.storage.from(BUCKET).remove([image_path])
+        if (removeError) console.warn("외톨이 파일 정리 실패:", removeError)
+      }
       setErrorMsg("수정 저장에 실패했어요.")
       setSubmitting(false)
       return
+    }
+
+    if (file && oldImagePath) {
+      const { error: removeOldError } = await supabase.storage.from(BUCKET).remove([oldImagePath])
+      if (removeOldError) console.warn("이전 이미지 삭제 실패:", removeOldError)
     }
 
     setSubmitting(false)
