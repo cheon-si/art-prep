@@ -164,7 +164,6 @@ export default function UploadModal({ open, onClose, onUploaded }) {
       academy_type: form.academyType,
       tags: tagsArr,
       user_id: user.id,
-      like_count: 0,
     }
 
     const { data: inserted, error: insertError } = await supabase
