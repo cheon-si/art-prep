@@ -20,10 +20,12 @@ export default function UploadModal({ open, onClose, onUploaded }) {
     type: "",
     university: "",
     academyType: "",
+    academyId: "",
     tags: "",
     description: "",
   })
   const [options, setOptions] = useState({ university: [], art_type: [], academy_type: [] })
+  const [academies, setAcademies] = useState([])
   const [optionsLoading, setOptionsLoading] = useState(true)
   const [submitting, setSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState("")
@@ -51,6 +53,17 @@ export default function UploadModal({ open, onClose, onUploaded }) {
         }
       }
       setOptions(grouped)
+
+      const { data: academyData, error: academyError } = await supabase
+        .from("academies")
+        .select("*")
+        .eq("is_active", true)
+      if (academyError) {
+        console.error("academies 불러오기 실패:", academyError)
+      } else {
+        setAcademies(academyData ?? [])
+      }
+
       setOptionsLoading(false)
     }
     load()
@@ -65,6 +78,7 @@ export default function UploadModal({ open, onClose, onUploaded }) {
       type: "",
       university: "",
       academyType: "",
+      academyId: "",
       tags: "",
       description: "",
     })
@@ -162,6 +176,7 @@ export default function UploadModal({ open, onClose, onUploaded }) {
       art_type: form.type,
       university: form.university,
       academy_type: form.academyType,
+      academy_id: form.academyId ? Number(form.academyId) : null,
       tags: tagsArr,
       user_id: user.id,
     }
@@ -320,6 +335,21 @@ export default function UploadModal({ open, onClose, onUploaded }) {
                   </option>
                   {options.academy_type.map((a) => (
                     <option key={a} value={a}>{a}</option>
+                  ))}
+                </select>
+              </FormField>
+
+              <FormField label="학원" optional>
+                <select
+                  name="academyId"
+                  value={form.academyId}
+                  onChange={handleChange}
+                  disabled={optionsLoading || formDisabled}
+                  className={selectClass}
+                >
+                  <option value="">학원 미선택</option>
+                  {academies.map((a) => (
+                    <option key={a.id} value={a.id}>{a.name}</option>
                   ))}
                 </select>
               </FormField>

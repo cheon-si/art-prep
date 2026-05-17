@@ -23,7 +23,7 @@ export default function ArtworkDetailPage() {
       setError(null)
       const { data, error: fetchError } = await supabase
         .from("artworks")
-        .select("*")
+        .select("*, academies(name)")
         .eq("id", id)
         .single()
 
@@ -189,6 +189,9 @@ export default function ArtworkDetailPage() {
                   <InfoRow label="전형 유형" value={artwork.art_type} />
                   <InfoRow label="출제 연도" value={`${artwork.year}년`} />
                   <InfoRow label="학생 구분" value={artwork.academy_type} />
+                  {artwork.academies?.name && (
+                    <InfoRow label="학원" value={artwork.academies.name} />
+                  )}
                 </div>
 
                 {artwork.tags && artwork.tags.length > 0 && (

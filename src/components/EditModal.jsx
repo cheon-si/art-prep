@@ -14,6 +14,7 @@ export default function EditModal({ open, artwork, onClose, onUpdated }) {
   const [file, setFile] = useState(null)
   const [form, setForm] = useState(initForm(null))
   const [options, setOptions] = useState({ university: [], art_type: [], academy_type: [] })
+  const [academies, setAcademies] = useState([])
   const [submitting, setSubmitting] = useState(false)
   const [errorMsg, setErrorMsg] = useState("")
   const fileInputRef = useRef(null)
@@ -38,6 +39,15 @@ export default function EditModal({ open, artwork, onClose, onUpdated }) {
           if (grouped[row.category]) grouped[row.category].push(row.value)
         }
         setOptions(grouped)
+      })
+
+    supabase
+      .from("academies")
+      .select("*")
+      .eq("is_active", true)
+      .then(({ data, error }) => {
+        if (error) { console.error("academies 불러오기 실패:", error); return }
+        setAcademies(data ?? [])
       })
   }, [])
 
@@ -99,6 +109,7 @@ export default function EditModal({ open, artwork, onClose, onUpdated }) {
         art_type: form.type,
         university: form.university,
         academy_type: form.academyType,
+        academy_id: form.academyId ? Number(form.academyId) : null,
         tags: tagsArr,
       })
       .eq("id", artwork.id)
@@ -204,6 +215,14 @@ export default function EditModal({ open, artwork, onClose, onUpdated }) {
                 </select>
               </FormField>
 
+              <FormField label="학원" optional>
+                <select name="academyId" value={form.academyId} onChange={handleChange}
+                  className={selectClass} disabled={submitting}>
+                  <option value="">학원 미선택</option>
+                  {academies.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+                </select>
+              </FormField>
+
               <FormField label="태그 (쉼표로 구분)" optional>
                 <input name="tags" value={form.tags} onChange={handleChange}
                   placeholder="예: 투명체, 금속, 구"
@@ -248,6 +267,7 @@ function initForm(artwork) {
     type: artwork?.art_type ?? "",
     university: artwork?.university ?? "",
     academyType: artwork?.academy_type ?? "",
+    academyId: artwork?.academy_id ? String(artwork.academy_id) : "",
     tags: (artwork?.tags ?? []).join(", "),
     description: artwork?.description ?? "",
   }
