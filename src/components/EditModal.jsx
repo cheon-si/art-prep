@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "./ui/dialog"
 import { Button } from "./ui/button"
 import { years } from "../data/artworks"
 import { supabase } from "../lib/supabase"
+import { trackEvent } from "../lib/analytics"
 
 const BUCKET = "artwork-images"
 const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp"]
@@ -131,6 +132,11 @@ export default function EditModal({ open, artwork, onClose, onUpdated }) {
       const { error: removeOldError } = await supabase.storage.from(BUCKET).remove([oldImagePath])
       if (removeOldError) console.warn("이전 이미지 삭제 실패:", removeOldError)
     }
+
+    trackEvent("artwork_edit", {
+      artwork_id: artwork.id,
+      image_changed: !!file,
+    })
 
     setSubmitting(false)
     if (typeof onUpdated === "function") onUpdated(updated)

@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { Button } from "./ui/button"
 import { useState } from "react"
 import { useAuth } from "../contexts/AuthContext"
+import { trackEvent } from "../lib/analytics"
 
 export default function Header({ onSearch, onUploadClick }) {
   const [query, setQuery] = useState("")
@@ -12,6 +13,9 @@ export default function Header({ onSearch, onUploadClick }) {
   function handleSubmit(e) {
     e.preventDefault()
     onSearch(query)
+    if (query.trim()) {
+      trackEvent("search", { query: query.trim(), query_length: query.trim().length })
+    }
   }
 
   function handleUploadClick() {

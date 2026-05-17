@@ -5,6 +5,7 @@ import { Button } from "../components/ui/button"
 import { Badge } from "../components/ui/badge"
 import { supabase } from "../lib/supabase"
 import { useAuth } from "../contexts/AuthContext"
+import { trackEvent } from "../lib/analytics"
 
 export default function ArtworkDetailPage() {
   const { id } = useParams()
@@ -31,6 +32,12 @@ export default function ArtworkDetailPage() {
         setError("작품을 찾을 수 없습니다.")
       } else {
         setArtwork(data)
+        trackEvent("artwork_view", {
+          artwork_id: data.id,
+          university: data.university,
+          art_type: data.art_type,
+          year: data.year,
+        })
       }
       setLoading(false)
     }
@@ -88,6 +95,11 @@ export default function ArtworkDetailPage() {
     if (mutateError) {
       console.error("saved_items 토글 실패", mutateError)
       setIsSaved(wasSaved)
+    } else {
+      trackEvent(wasSaved ? "artwork_unsave" : "artwork_save", {
+        artwork_id: Number(id),
+        source: "detail_page",
+      })
     }
     setIsPending(false)
   }

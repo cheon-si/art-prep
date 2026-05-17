@@ -3,6 +3,7 @@ import { ChevronDown, X } from "lucide-react"
 import { years } from "../data/artworks"
 import { supabase } from "../lib/supabase"
 import { cn } from "../lib/utils"
+import { trackEvent } from "../lib/analytics"
 
 export default function FilterBar({ filters, onFilterChange }) {
   const [options, setOptions] = useState({ university: [], art_type: [], academy_type: [] })
@@ -38,6 +39,9 @@ export default function FilterBar({ filters, onFilterChange }) {
 
   function handleChange(key, value) {
     onFilterChange({ ...filters, [key]: value })
+    if (value !== "전체") {
+      trackEvent("filter_use", { filter_key: key, filter_value: value })
+    }
   }
 
   function handleReset() {

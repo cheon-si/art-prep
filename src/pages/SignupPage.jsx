@@ -3,6 +3,7 @@ import { Link, useNavigate } from "react-router-dom"
 import { ArrowLeft, Eye, EyeOff, Check } from "lucide-react"
 import { Button } from "../components/ui/button"
 import { supabase } from "../lib/supabase"
+import { trackEvent } from "../lib/analytics"
 
 const INIT_STEP1 = { name: "", email: "", password: "", passwordConfirm: "" }
 const INIT_STEP2 = {
@@ -37,6 +38,7 @@ export default function SignupPage() {
   const [artTypes, setArtTypes] = useState([])
 
   useEffect(() => {
+    trackEvent("signup_start")
     supabase
       .from("filter_options")
       .select("value")
@@ -86,6 +88,7 @@ export default function SignupPage() {
     const err = validateStep1()
     if (err) { setError(err); return }
     setError("")
+    trackEvent("signup_step1_complete")
     setStep(2)
   }
 
@@ -113,6 +116,10 @@ export default function SignupPage() {
       await supabase.from("profiles").upsert(buildProfilePayload(userId, step1, step2))
     }
 
+    trackEvent("signup_complete", {
+      user_type: step2.userType,
+      has_academy: !!step2.academyName,
+    })
     navigate("/")
   }
 

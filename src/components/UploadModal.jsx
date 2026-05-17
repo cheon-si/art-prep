@@ -5,6 +5,7 @@ import { Button } from "./ui/button"
 import { years } from "../data/artworks"
 import { supabase } from "../lib/supabase"
 import { useAuth } from "../contexts/AuthContext"
+import { trackEvent } from "../lib/analytics"
 
 const ALLOWED_MIME = ["image/jpeg", "image/png", "image/webp"]
 const MAX_SIZE_BYTES = 5 * 1024 * 1024 // 5MB
@@ -198,6 +199,15 @@ export default function UploadModal({ open, onClose, onUploaded }) {
       setSubmitting(false)
       return
     }
+
+    trackEvent("artwork_upload", {
+      artwork_id: inserted?.id,
+      university: form.university,
+      art_type: form.type,
+      academy_type: form.academyType,
+      year: Number(form.year),
+      tag_count: tagsArr.length,
+    })
 
     setSubmitting(false)
     if (typeof onUploaded === "function") onUploaded(inserted)

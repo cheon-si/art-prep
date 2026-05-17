@@ -1,6 +1,7 @@
 import { Heart } from "lucide-react"
 import { useState } from "react"
 import { Badge } from "./ui/badge"
+import { trackEvent } from "../lib/analytics"
 
 export default function ArtworkCard({ artwork, onClick, isSaved = false, isPending = false, onToggleSave }) {
   const [imageLoaded, setImageLoaded] = useState(false)
@@ -11,6 +12,10 @@ export default function ArtworkCard({ artwork, onClick, isSaved = false, isPendi
     if (isPending) return
     setHeartAnimate(true)
     setTimeout(() => setHeartAnimate(false), 350)
+    trackEvent(isSaved ? "artwork_unsave" : "artwork_save", {
+      artwork_id: artwork.id,
+      source: "card",
+    })
     onToggleSave?.(artwork.id)
   }
 

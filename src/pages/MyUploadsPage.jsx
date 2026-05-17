@@ -8,6 +8,7 @@ import { Button } from "../components/ui/button"
 import { Badge } from "../components/ui/badge"
 import { supabase } from "../lib/supabase"
 import { useAuth } from "../contexts/AuthContext"
+import { trackEvent } from "../lib/analytics"
 
 const BUCKET = "artwork-images"
 
@@ -81,6 +82,8 @@ export default function MyUploadsPage() {
         console.warn("Storage 파일 정리 실패 (외톨이 파일 가능):", removeError)
       }
     }
+
+    trackEvent("artwork_delete", { artwork_id: artwork.id })
 
     setArtworks((prev) => prev.filter((a) => a.id !== artwork.id))
     setDeletingId(null)

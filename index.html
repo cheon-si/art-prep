@@ -5,6 +5,24 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>art-prep</title>
+
+    <!-- Google Analytics 4 -->
+    <!-- 측정 ID는 .env의 VITE_GA_MEASUREMENT_ID에서 로드 -->
+    <script>
+      (function () {
+        var GA_ID = "%VITE_GA_MEASUREMENT_ID%"
+        if (!GA_ID || GA_ID.indexOf("VITE_GA_MEASUREMENT_ID") !== -1) return
+        var s = document.createElement("script")
+        s.async = true
+        s.src = "https://www.googletagmanager.com/gtag/js?id=" + GA_ID
+        document.head.appendChild(s)
+        window.dataLayer = window.dataLayer || []
+        window.gtag = function () { window.dataLayer.push(arguments) }
+        window.gtag("js", new Date())
+        // SPA라서 send_page_view: false → React Router로 수동 추적
+        window.gtag("config", GA_ID, { send_page_view: false })
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>
